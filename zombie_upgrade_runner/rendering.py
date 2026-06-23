@@ -28,7 +28,7 @@ COLORS = {
     POWER_BONUS: (229, 57, 53),
     HEALTH_BONUS: (67, 160, 71),
     SQUAD_BONUS: (30, 136, 229),
-    HARMFUL_ITEM: (35, 35, 38),
+    HARMFUL_ITEM: (245, 124, 0),
     POWER_GATE: (251, 140, 0),
     HEALTH_GATE: (46, 125, 50),
     SQUAD_GATE: (21, 101, 192),
@@ -203,7 +203,13 @@ def render_frame(env: ZombieUpgradeRunnerEnv, title: str = "DQN Agent") -> Image
     draw.text((panel_x, legend_y), "Items", fill=(248, 250, 252), font=text_font)
     legend_y += 24
     for item, label in legend:
-        draw.rounded_rectangle((panel_x, legend_y, panel_x + 18, legend_y + 18), radius=5, fill=COLORS[item])
+        draw.rounded_rectangle(
+            (panel_x, legend_y, panel_x + 18, legend_y + 18),
+            radius=5,
+            fill=COLORS[item],
+            outline=(232, 238, 247),
+            width=1,
+        )
         draw.text((panel_x + 28, legend_y - 1), label, fill=(218, 226, 236), font=small_font)
         legend_y += 23
 
