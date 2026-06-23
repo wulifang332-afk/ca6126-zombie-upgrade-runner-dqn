@@ -7,7 +7,7 @@ passes attribute gates, and then survives a rotating final enemy challenge.
 This repository is a cleaned and reproducible personal-project version of the
 CA6126 Reinforcement Learning final project.
 
-![DQN gameplay preview](videos/dqn_agent_bold_seed540_preview.png)
+![DQN agent gameplay](videos/dqn_agent_bold_seed540.gif)
 
 ## Highlights
 
@@ -28,6 +28,16 @@ On the selected showcase seed (`540`):
 | --- | ---: | ---: | ---: | ---: |
 | Random | 0 | 0 | -12.35 | 53 |
 | DQN | 3 | 49 | 244.42 | 356 |
+
+## Gameplay Showcase
+
+| Random baseline | Trained DQN agent |
+| --- | --- |
+| ![Random baseline gameplay](videos/random_agent_bold_seed540.gif) | ![DQN agent gameplay](videos/dqn_agent_bold_seed540.gif) |
+
+High-resolution MP4 exports:
+[random baseline](media/random_agent_bold_seed540.mp4) and
+[trained DQN agent](media/dqn_agent_bold_seed540.mp4).
 
 ![Training curve](results/dqn_strategy_bold_training_curve.png)
 
