@@ -1,0 +1,36 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "zombie-upgrade-runner-dqn"
+version = "0.1.0"
+description = "Custom zombie runner reinforcement-learning environment and DQN project."
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "MIT" }
+authors = [
+  { name = "Wu Lifang" }
+]
+dependencies = [
+  "gymnasium>=0.29.1,<2.0",
+  "numpy>=1.23",
+  "pillow>=10.0",
+]
+
+[project.optional-dependencies]
+train = [
+  "pandas>=2.0",
+  "stable-baselines3>=2.3,<3.0",
+  "torch>=2.8,<3.0",
+]
+test = [
+  "pytest>=8.0",
+]
+
+[tool.setuptools.packages.find]
+where = ["."]
+include = ["zombie_upgrade_runner*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
