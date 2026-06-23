@@ -39,19 +39,16 @@ COLORS = {
     SQUAD_MULTIPLIER: (63, 81, 181),
 }
 
-LABELS = {
-    POWER_BONUS: "P",
-    HEALTH_BONUS: "H",
-    SQUAD_BONUS: "S",
-    HARMFUL_ITEM: "!",
-    POWER_GATE: "POWER",
-    HEALTH_GATE: "HEALTH",
-    SQUAD_GATE: "SQUAD",
-    RISKY_POWER_BONUS: "RP",
-    RECRUIT_BONUS: "RC",
-    POWER_MULTIPLIER: "xP",
-    HEALTH_MULTIPLIER: "xH",
-    SQUAD_MULTIPLIER: "xS",
+ITEM_VALUES = {
+    POWER_BONUS: "+1",
+    HEALTH_BONUS: "+1",
+    SQUAD_BONUS: "+1",
+    HARMFUL_ITEM: "-2",
+    RISKY_POWER_BONUS: "+3",
+    RECRUIT_BONUS: "+2",
+    POWER_MULTIPLIER: "2x",
+    HEALTH_MULTIPLIER: "1.5x",
+    SQUAD_MULTIPLIER: "2x",
 }
 
 
@@ -62,18 +59,32 @@ def _font(size: int) -> ImageFont.ImageFont:
         return ImageFont.load_default()
 
 
+def _draw_centered_text(
+    draw: ImageDraw.ImageDraw,
+    center: tuple[int, int],
+    text: str,
+    font: ImageFont.ImageFont,
+    fill: tuple[int, int, int],
+) -> None:
+    bbox = draw.textbbox((0, 0), text, font=font)
+    text_w = bbox[2] - bbox[0]
+    text_h = bbox[3] - bbox[1]
+    draw.text((center[0] - text_w / 2, center[1] - text_h / 2 - 1), text, fill=fill, font=font)
+
+
 def render_frame(env: ZombieUpgradeRunnerEnv, title: str = "DQN Agent") -> Image.Image:
     """Render the current environment state as a Pillow image."""
 
     cell = 62
     margin = 24
-    side_panel = 310
+    side_panel = 360
     width_px = env.width * cell + margin * 2 + side_panel
     height_px = env.height * cell + margin * 2
     image = Image.new("RGB", (width_px, height_px), (18, 21, 25))
     draw = ImageDraw.Draw(image)
     title_font = _font(22)
     text_font = _font(15)
+    value_font = _font(17)
     small_font = _font(12)
 
     road_x0 = margin - 6
@@ -100,8 +111,6 @@ def render_frame(env: ZombieUpgradeRunnerEnv, title: str = "DQN Agent") -> Image
 
             if item in (POWER_GATE, HEALTH_GATE, SQUAD_GATE):
                 draw.rounded_rectangle((x0, y0 + 8, x1, y1 - 8), radius=6, fill=COLORS[item])
-                if col == env.width // 2:
-                    draw.text((x0 - 4, y0 + 22), LABELS[item], fill=(255, 255, 255), font=small_font)
             elif item != EMPTY:
                 cx = x0 + (cell - 8) // 2
                 cy = y0 + (cell - 8) // 2
@@ -119,8 +128,9 @@ def render_frame(env: ZombieUpgradeRunnerEnv, title: str = "DQN Agent") -> Image
                         outline=(245, 245, 245),
                         width=2,
                     )
-                label = LABELS.get(item, ITEM_NAMES.get(item, "?"))
-                draw.text((cx - 10, cy - 8), label, fill=(255, 255, 255), font=text_font)
+                value = ITEM_VALUES.get(item)
+                if value is not None:
+                    _draw_centered_text(draw, (cx, cy), value, value_font, (255, 255, 255))
 
     player_x0 = margin + env.player_x * cell
     player_y0 = margin + env.player_row * cell
@@ -154,8 +164,8 @@ def render_frame(env: ZombieUpgradeRunnerEnv, title: str = "DQN Agent") -> Image
         f"Power: {env.power}",
         f"Health: {env.health}",
         f"Squad: {env.squad}",
-        f"Passed gates: {env.passed_gates}",
-        f"Final enemies: {env.final_enemies_passed}",
+        f"Gates: {env.passed_gates}",
+        f"Enemies: {env.final_enemies_passed}",
         f"Reward: {env.total_reward:.2f}",
         "",
     ]
@@ -182,13 +192,13 @@ def render_frame(env: ZombieUpgradeRunnerEnv, title: str = "DQN Agent") -> Image
         draw.text((panel_x, y), line, fill=fill, font=font)
         y += 30 if i == 0 else 24
 
-    legend_y = height_px - margin - 142
+    legend_y = max(y + 18, height_px - margin - 142)
     legend = [
-        (POWER_BONUS, "Power"),
-        (HEALTH_BONUS, "Health"),
-        (SQUAD_BONUS, "Squad"),
-        (RISKY_POWER_BONUS, "Trade-off"),
-        (HARMFUL_ITEM, "Damage"),
+        (POWER_BONUS, "+1 Power"),
+        (HEALTH_BONUS, "+1 Health"),
+        (SQUAD_BONUS, "+1 Squad"),
+        (RISKY_POWER_BONUS, "+3 Risk"),
+        (HARMFUL_ITEM, "-2 Damage"),
     ]
     draw.text((panel_x, legend_y), "Items", fill=(248, 250, 252), font=text_font)
     legend_y += 24
